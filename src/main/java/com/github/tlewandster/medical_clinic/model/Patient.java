@@ -9,6 +9,7 @@ import java.time.LocalDate;
 @Data
 @EqualsAndHashCode(onlyExplicitlyIncluded = true)
 public class Patient {
+    private Long id;
     private final String email;
     @ToString.Exclude
     private final String password;
