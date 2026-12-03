@@ -1,0 +1,37 @@
+meta {
+  name: Update all of patient data by not existing email
+  type: http
+  seq: 7
+}
+
+put {
+  url: {{baseUrl}}/patients?email=unknown@email.com
+  body: json
+  auth: inherit
+}
+
+params:query {
+  email: unknown@email.com
+}
+
+body:json {
+  {
+    "email": "anna.nowak@example.com",
+    "password": "Tajne#2026",
+    "idCardNo": "DEF123456",
+    "firstName": "Anna",
+    "lastName": "Nowak",
+    "phoneNumber": "800100200",
+    "birthday": "1990-05-12"
+  }
+}
+
+assert {
+  res.status: eq 404
+}
+
+settings {
+  encodeUrl: true
+  timeout: 0
+  forwardAuthorizationHeader: false
+}
