@@ -16,7 +16,7 @@ public class PatientService {
 
     public Patient add(Patient newPatient) {
         String newPatientEmail = newPatient.getEmail();
-        checkIfThisEmailExists(newPatientEmail);
+        checkIfEmailExists(newPatientEmail);
         newPatient.setId(null);
         return patientRepository.save(newPatient);
     }
@@ -37,7 +37,7 @@ public class PatientService {
         return patientRepository.findByEmail(email)
                 .map(existing -> {
                     if (!email.equalsIgnoreCase(changes.getEmail())) {
-                        checkIfThisEmailExists(changes.getEmail());
+                        checkIfEmailExists(changes.getEmail());
                     }
                     existing.setEmail(changes.getEmail());
                     existing.setPassword(changes.getPassword());
@@ -50,9 +50,9 @@ public class PatientService {
                 });
     }
 
-    private void checkIfThisEmailExists(String newPatientEmail) {
-        if (patientRepository.findByEmail(newPatientEmail).isPresent()) {
-            throw new EmailAlreadyExistsException(newPatientEmail);
+    private void checkIfEmailExists(String email) {
+        if (patientRepository.findByEmail(email).isPresent()) {
+            throw new EmailAlreadyExistsException(email);
         }
     }
 }
