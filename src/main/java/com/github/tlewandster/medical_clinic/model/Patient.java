@@ -9,16 +9,16 @@ import java.time.LocalDate;
 @Data
 @EqualsAndHashCode(onlyExplicitlyIncluded = true)
 public class Patient {
-    private Long id;
-    private final String email;
-    @ToString.Exclude
-    private final String password;
     @EqualsAndHashCode.Include
+    private Long id;
+    private String email;
     @ToString.Exclude
-    private final String idCardNo;
-    private final String firstName;
-    private final String lastName;
-    private final String phoneNumber;
-    private final LocalDate birthday;
+    private String password;
+    @ToString.Exclude
+    private String idCardNo;
+    private String firstName;
+    private String lastName;
+    private String phoneNumber;
+    private LocalDate birthday;
 }
 

@@ -11,4 +11,6 @@ public interface PatientRepository {
     Optional<Patient> findByEmail(String email);
 
     List<Patient> findAll();
+
+    void remove(Patient patient);
 }
