@@ -1,6 +1,7 @@
 package com.github.tlewandster.medical_clinic.service;
 
 import com.github.tlewandster.medical_clinic.exception.EmailAlreadyExistsException;
+import com.github.tlewandster.medical_clinic.exception.InvalidCurrentPasswordException;
 import com.github.tlewandster.medical_clinic.model.Patient;
 import com.github.tlewandster.medical_clinic.repository.PatientRepository;
 import lombok.RequiredArgsConstructor;
@@ -54,5 +55,16 @@ public class PatientService {
         if (patientRepository.findByEmail(email).isPresent()) {
             throw new EmailAlreadyExistsException(email);
         }
+    }
+
+    public Optional<Patient> changePassword(String email, String oldPassword, String newPassword) {
+        return patientRepository.findByEmail(email)
+                .map(existing -> {
+                    if(!oldPassword.equals(existing.getPassword())){
+                        throw new InvalidCurrentPasswordException();
+                    }
+                    existing.setPassword(newPassword);
+                    return patientRepository.save(existing);
+                });
     }
 }

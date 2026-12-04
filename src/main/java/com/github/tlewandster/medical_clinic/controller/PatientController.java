@@ -5,6 +5,7 @@ import com.github.tlewandster.medical_clinic.service.PatientService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.util.StringUtils;
 import org.springframework.web.bind.annotation.*;
 
 import java.net.URI;
@@ -44,6 +45,16 @@ public class PatientController {
     public ResponseEntity<Patient> updateByEmail(@RequestParam String email, @RequestBody Patient patient) {
         return patientService.updateByEmail(email, patient)
                 .map(ResponseEntity::ok)
+                .orElse(ResponseEntity.notFound().build());
+    }
+
+    @PatchMapping(path = "/password")
+    public ResponseEntity<Void> changePassword(@RequestParam String email, @RequestBody ChangePasswordRequest req) {
+        if (req.oldPassword()==null || !StringUtils.hasText(req.newPassword())) {
+            return ResponseEntity.badRequest().build();
+        }
+        return patientService.changePassword(email, req.oldPassword(), req.newPassword())
+                .map(patient -> ResponseEntity.noContent().<Void>build())
                 .orElse(ResponseEntity.notFound().build());
     }
 }
