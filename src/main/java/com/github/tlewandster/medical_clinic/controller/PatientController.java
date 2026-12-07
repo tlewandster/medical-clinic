@@ -1,11 +1,13 @@
 package com.github.tlewandster.medical_clinic.controller;
 
-import com.github.tlewandster.medical_clinic.model.Patient;
+import com.github.tlewandster.medical_clinic.dto.CreatePatientCommand;
+import com.github.tlewandster.medical_clinic.dto.ChangePasswordCommand;
+import com.github.tlewandster.medical_clinic.dto.PatientDto;
+import com.github.tlewandster.medical_clinic.dto.UpdatePatientCommand;
 import com.github.tlewandster.medical_clinic.service.PatientService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.util.StringUtils;
 import org.springframework.web.bind.annotation.*;
 
 import java.net.URI;
@@ -18,21 +20,21 @@ public class PatientController {
     private final PatientService patientService;
 
     @GetMapping
-    public List<Patient> findAll() {
+    public List<PatientDto> findAll() {
         return patientService.findAll();
     }
 
     @GetMapping(params = "email")
-    public ResponseEntity<Patient> findByEmail(@RequestParam String email) {
+    public ResponseEntity<PatientDto> findByEmail(@RequestParam String email) {
         return patientService.findByEmail(email)
                 .map(ResponseEntity::ok)
                 .orElse(ResponseEntity.notFound().build());
     }
 
     @PostMapping
-    public ResponseEntity<Patient> add(@RequestBody Patient newPatient) {
-        Patient saved = patientService.add(newPatient);
-        return ResponseEntity.created(URI.create("/patients/" + saved.getId())).body(saved);
+    public ResponseEntity<PatientDto> add(@RequestBody CreatePatientCommand command) {
+        PatientDto saved = patientService.add(command);
+        return ResponseEntity.created(URI.create("/patients/" + saved.id())).body(saved);
     }
 
     @DeleteMapping(params = "email")
@@ -42,18 +44,15 @@ public class PatientController {
     }
 
     @PutMapping(params = "email")
-    public ResponseEntity<Patient> updateByEmail(@RequestParam String email, @RequestBody Patient patient) {
-        return patientService.updateByEmail(email, patient)
+    public ResponseEntity<PatientDto> updateByEmail(@RequestParam String email, @RequestBody UpdatePatientCommand command) {
+        return patientService.updateByEmail(email, command)
                 .map(ResponseEntity::ok)
                 .orElse(ResponseEntity.notFound().build());
     }
 
     @PatchMapping(path = "/password")
-    public ResponseEntity<Void> changePassword(@RequestParam String email, @RequestBody ChangePasswordRequest req) {
-        if (req.oldPassword()==null || !StringUtils.hasText(req.newPassword())) {
-            return ResponseEntity.badRequest().build();
-        }
-        return patientService.changePassword(email, req.oldPassword(), req.newPassword())
+    public ResponseEntity<Void> changePassword(@RequestParam String email, @RequestBody ChangePasswordCommand command) {
+        return patientService.changePassword(email, command.oldPassword(), command.newPassword())
                 .map(patient -> ResponseEntity.noContent().<Void>build())
                 .orElse(ResponseEntity.notFound().build());
     }
