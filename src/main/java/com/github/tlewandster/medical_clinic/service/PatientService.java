@@ -18,18 +18,17 @@ public class PatientService {
     private final PatientRepository patientRepository;
 
     public PatientDto add(CreatePatientCommand command) {
-        String newPatientEmail = command.email();
-        checkIfEmailExists(newPatientEmail);
-        return toDto(patientRepository.save(Patient.create(
-                        command.email(),
-                        command.password(),
-                        command.idCardNo(),
-                        command.firstName(),
-                        command.lastName(),
-                        command.phoneNumber(),
-                        command.birthday()
-                ))
-        );
+        checkIfEmailExists(command.email());
+        Patient patient = Patient.builder()
+                .email(command.email())
+                .password(command.password())
+                .idCardNo(command.idCardNo())
+                .firstName(command.firstName())
+                .lastName(command.lastName())
+                .phoneNumber(command.phoneNumber())
+                .birthday(command.birthday())
+                .build();
+        return toDto(patientRepository.save(patient));
     }
 
     public List<PatientDto> findAll() {

@@ -2,50 +2,54 @@ package com.github.tlewandster.medical_clinic.model;
 
 import com.github.tlewandster.medical_clinic.exception.InvalidCurrentPasswordException;
 import com.github.tlewandster.medical_clinic.exception.InvalidPasswordException;
-import lombok.*;
+import lombok.Builder;
+import lombok.Getter;
+import lombok.Setter;
 
 import java.time.LocalDate;
 
-@Data
-@EqualsAndHashCode(onlyExplicitlyIncluded = true)
+@Getter
 public class Patient {
-    @EqualsAndHashCode.Include
+    @Setter
     private Long id;
+    @Setter
     private String email;
-    @ToString.Exclude
-    @Setter(AccessLevel.PRIVATE)
     private String password;
-    @ToString.Exclude
+    @Setter
     private String idCardNo;
+    @Setter
     private String firstName;
+    @Setter
     private String lastName;
+    @Setter
     private String phoneNumber;
+    @Setter
     private LocalDate birthday;
 
-    public static Patient create(String email, String password, String idCardNo, String firstName, String lastName, String phoneNumber, LocalDate birthday) {
-        Patient patient = new Patient();
-        patient.validatePassword(password);
-        patient.email = email;
-        patient.idCardNo = idCardNo;
-        patient.firstName = firstName;
-        patient.lastName = lastName;
-        patient.phoneNumber = phoneNumber;
-        patient.birthday = birthday;
-        return patient;
-    }
-
-    private void validatePassword(String password) {
-        if (password==null || password.isBlank()) {
-            throw new InvalidPasswordException();
-        }
-        this.setPassword(password);
+    @Builder
+    public Patient(String email, String password, String idCardNo, String firstName, String lastName, String phoneNumber, LocalDate birthday) {
+        validatePassword(password);
+        this.email = email;
+        this.password = password;
+        this.idCardNo = idCardNo;
+        this.firstName = firstName;
+        this.lastName = lastName;
+        this.phoneNumber = phoneNumber;
+        this.birthday = birthday;
     }
 
     public void changePassword(String oldPassword, String newPassword) {
-        if (oldPassword==null || !oldPassword.equals(this.getPassword())) {
+        if (oldPassword == null || !oldPassword.equals(this.getPassword())) {
             throw new InvalidCurrentPasswordException();
         }
         validatePassword(newPassword);
+        this.password = newPassword;
+    }
+
+    private void validatePassword(String password) {
+        if (password == null || password.isBlank()) {
+            throw new InvalidPasswordException();
+        }
     }
 
 
