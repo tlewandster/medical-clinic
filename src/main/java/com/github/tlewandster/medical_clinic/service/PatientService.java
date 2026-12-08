@@ -21,15 +21,7 @@ public class PatientService {
 
     public PatientDto add(CreatePatientCommand command) {
         checkIfEmailExists(command.email());
-        Patient patient = Patient.builder()
-                .email(command.email())
-                .password(command.password())
-                .idCardNo(command.idCardNo())
-                .firstName(command.firstName())
-                .lastName(command.lastName())
-                .phoneNumber(command.phoneNumber())
-                .birthday(command.birthday())
-                .build();
+        Patient patient = patientMapper.toEntity(command);
         return patientMapper.toDto(patientRepository.save(patient));
     }
 
@@ -54,12 +46,7 @@ public class PatientService {
                     if (!email.equalsIgnoreCase(command.email())) {
                         checkIfEmailExists(command.email());
                     }
-                    existing.setEmail(command.email());
-                    existing.setIdCardNo(command.idCardNo());
-                    existing.setFirstName(command.firstName());
-                    existing.setLastName(command.lastName());
-                    existing.setPhoneNumber(command.phoneNumber());
-                    existing.setBirthday(command.birthday());
+                    patientMapper.update(command, existing);
                     return patientRepository.save(existing);
                 })
                 .map(patientMapper::toDto);
@@ -68,7 +55,7 @@ public class PatientService {
     public Optional<PatientDto> changePassword(String email, String oldPassword, String newPassword) {
         return patientRepository.findByEmail(email)
                 .map(existing -> {
-                    existing.changePassword(oldPassword,newPassword);
+                    existing.changePassword(oldPassword, newPassword);
                     return patientMapper.toDto(patientRepository.save(existing));
                 });
     }
