@@ -4,6 +4,7 @@ import com.github.tlewandster.medical_clinic.dto.CreatePatientCommand;
 import com.github.tlewandster.medical_clinic.dto.PatientDto;
 import com.github.tlewandster.medical_clinic.dto.UpdatePatientCommand;
 import com.github.tlewandster.medical_clinic.exception.EmailAlreadyExistsException;
+import com.github.tlewandster.medical_clinic.mapper.PatientMapper;
 import com.github.tlewandster.medical_clinic.model.Patient;
 import com.github.tlewandster.medical_clinic.repository.PatientRepository;
 import lombok.RequiredArgsConstructor;
@@ -16,6 +17,7 @@ import java.util.Optional;
 @RequiredArgsConstructor
 public class PatientService {
     private final PatientRepository patientRepository;
+    private final PatientMapper patientMapper;
 
     public PatientDto add(CreatePatientCommand command) {
         checkIfEmailExists(command.email());
@@ -28,18 +30,18 @@ public class PatientService {
                 .phoneNumber(command.phoneNumber())
                 .birthday(command.birthday())
                 .build();
-        return toDto(patientRepository.save(patient));
+        return patientMapper.toDto(patientRepository.save(patient));
     }
 
     public List<PatientDto> findAll() {
         return patientRepository.findAll().stream()
-                .map(this::toDto)
+                .map(patientMapper::toDto)
                 .toList();
     }
 
     public Optional<PatientDto> findByEmail(String email) {
         return patientRepository.findByEmail(email)
-                .map(this::toDto);
+                .map(patientMapper::toDto);
     }
 
     public void deleteByEmail(String email) {
@@ -60,14 +62,14 @@ public class PatientService {
                     existing.setBirthday(command.birthday());
                     return patientRepository.save(existing);
                 })
-                .map(this::toDto);
+                .map(patientMapper::toDto);
     }
 
     public Optional<PatientDto> changePassword(String email, String oldPassword, String newPassword) {
         return patientRepository.findByEmail(email)
                 .map(existing -> {
                     existing.changePassword(oldPassword,newPassword);
-                    return toDto(patientRepository.save(existing));
+                    return patientMapper.toDto(patientRepository.save(existing));
                 });
     }
 
@@ -75,16 +77,5 @@ public class PatientService {
         if (patientRepository.findByEmail(email).isPresent()) {
             throw new EmailAlreadyExistsException(email);
         }
-    }
-
-    private PatientDto toDto(Patient patient) {
-        return new PatientDto(
-                patient.getId(),
-                patient.getEmail(),
-                patient.getFirstName(),
-                patient.getLastName(),
-                patient.getPhoneNumber(),
-                patient.getBirthday()
-        );
     }
 }
