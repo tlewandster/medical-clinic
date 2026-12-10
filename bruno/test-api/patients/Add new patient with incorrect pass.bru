@@ -1,7 +1,7 @@
 meta {
   name: Add new patient with incorrect pass
   type: http
-  seq: 4
+  seq: 5
 }
 
 post {
@@ -23,7 +23,7 @@ body:json {
 }
 
 assert {
-  res.status: eq 422
+  res.status: eq 400
 }
 
 settings {
