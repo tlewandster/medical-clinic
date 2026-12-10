@@ -15,8 +15,7 @@ public class Patient {
     @Setter
     private String email;
     private String password;
-    @Setter
-    private String idCardNo;
+    private final String idCardNo;
     @Setter
     private String firstName;
     @Setter
