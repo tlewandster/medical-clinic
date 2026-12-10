@@ -1,24 +1,53 @@
 package com.github.tlewandster.medical_clinic.model;
 
-import lombok.Data;
-import lombok.EqualsAndHashCode;
-import lombok.ToString;
+import com.github.tlewandster.medical_clinic.exception.InvalidCurrentPasswordException;
+import com.github.tlewandster.medical_clinic.exception.InvalidPasswordException;
+import lombok.*;
 
 import java.time.LocalDate;
 
 @Data
 @EqualsAndHashCode(onlyExplicitlyIncluded = true)
 public class Patient {
-    private Long id;
-    private final String email;
-    @ToString.Exclude
-    private final String password;
     @EqualsAndHashCode.Include
+    private Long id;
+    private String email;
     @ToString.Exclude
-    private final String idCardNo;
-    private final String firstName;
-    private final String lastName;
-    private final String phoneNumber;
-    private final LocalDate birthday;
+    @Setter(AccessLevel.PRIVATE)
+    private String password;
+    @ToString.Exclude
+    private String idCardNo;
+    private String firstName;
+    private String lastName;
+    private String phoneNumber;
+    private LocalDate birthday;
+
+    public static Patient create(String email, String password, String idCardNo, String firstName, String lastName, String phoneNumber, LocalDate birthday) {
+        Patient patient = new Patient();
+        patient.validatePassword(password);
+        patient.email = email;
+        patient.idCardNo = idCardNo;
+        patient.firstName = firstName;
+        patient.lastName = lastName;
+        patient.phoneNumber = phoneNumber;
+        patient.birthday = birthday;
+        return patient;
+    }
+
+    private void validatePassword(String password) {
+        if (password==null || password.isBlank()) {
+            throw new InvalidPasswordException();
+        }
+        this.setPassword(password);
+    }
+
+    public void changePassword(String oldPassword, String newPassword) {
+        if (oldPassword==null || !oldPassword.equals(this.getPassword())) {
+            throw new InvalidCurrentPasswordException();
+        }
+        validatePassword(newPassword);
+    }
+
+
 }
 
