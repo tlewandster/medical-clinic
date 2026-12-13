@@ -26,10 +26,8 @@ public class PatientController {
     }
 
     @GetMapping(params = "email")
-    public ResponseEntity<PatientDto> findByEmail(@RequestParam String email) {
-        return patientService.findByEmail(email)
-                .map(ResponseEntity::ok)
-                .orElse(ResponseEntity.notFound().build());
+    public PatientDto findByEmail(@RequestParam String email) {
+        return patientService.findByEmail(email);
     }
 
     @PostMapping
@@ -45,16 +43,13 @@ public class PatientController {
     }
 
     @PutMapping(params = "email")
-    public ResponseEntity<PatientDto> updateByEmail(@RequestParam String email, @Valid @RequestBody UpdatePatientCommand command) {
-        return patientService.updateByEmail(email, command)
-                .map(ResponseEntity::ok)
-                .orElse(ResponseEntity.notFound().build());
+    public PatientDto updateByEmail(@RequestParam String email, @Valid @RequestBody UpdatePatientCommand command) {
+        return patientService.updateByEmail(email, command);
     }
 
     @PatchMapping(path = "/password")
-    public ResponseEntity<Void> changePassword(@RequestParam String email, @Valid @RequestBody ChangePasswordCommand command) {
-        return patientService.changePassword(email, command.oldPassword(), command.newPassword())
-                .map(patient -> ResponseEntity.noContent().<Void>build())
-                .orElse(ResponseEntity.notFound().build());
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void changePassword(@RequestParam String email, @Valid @RequestBody ChangePasswordCommand command) {
+        patientService.changePassword(email, command.oldPassword(), command.newPassword());
     }
 }
