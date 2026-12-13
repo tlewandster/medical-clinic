@@ -26,12 +26,17 @@ public class InMemoryPatientRepository implements PatientRepository{
     @Override
     public Optional<Patient> findByEmail(String email) {
         return patients.values().stream()
-                .filter(patient -> patient.getEmail().equals(email))
+                .filter(patient -> email.equalsIgnoreCase(patient.getEmail()))
                 .findFirst();
     }
 
     @Override
     public List<Patient> findAll() {
         return List.copyOf(patients.values());
+    }
+
+    @Override
+    public void remove(Patient patient) {
+        patients.remove(patient.getId());
     }
 }
