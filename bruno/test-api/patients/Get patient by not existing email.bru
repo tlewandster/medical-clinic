@@ -1,0 +1,25 @@
+meta {
+  name: Get patient by not existing email
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{baseUrl}}/patients?email=unknown@email.com
+  body: none
+  auth: inherit
+}
+
+params:query {
+  email: unknown@email.com
+}
+
+assert {
+  res.status: eq 404
+}
+
+settings {
+  encodeUrl: true
+  timeout: 0
+  forwardAuthorizationHeader: false
+}
