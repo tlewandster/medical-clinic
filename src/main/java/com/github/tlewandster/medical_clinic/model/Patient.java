@@ -2,27 +2,37 @@ package com.github.tlewandster.medical_clinic.model;
 
 import com.github.tlewandster.medical_clinic.exception.MedicalClinicError;
 import com.github.tlewandster.medical_clinic.exception.MedicalClinicException;
-import lombok.Builder;
-import lombok.Getter;
-import lombok.Setter;
+import jakarta.persistence.*;
+import lombok.*;
 
 import java.time.LocalDate;
 
 @Getter
+@Entity
+@Table(name = "patients")
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class Patient {
-    private final String idCardNo;
-    @Setter
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
     @Setter
+    @Column(nullable = false, unique = true)
     private String email;
+    @Column(nullable = false)
     private String password;
+    @Column(nullable = false)
+    private String idCardNo;
     @Setter
+    @Column(nullable = false)
     private String firstName;
     @Setter
+    @Column(nullable = false)
     private String lastName;
     @Setter
+    @Column(nullable = false)
     private String phoneNumber;
     @Setter
+    @Column(nullable = false)
     private LocalDate birthday;
 
     @Builder
