@@ -36,7 +36,7 @@ public class PatientService {
     }
 
     public void deleteByEmail(String email) {
-        patientRepository.findByEmail(email).ifPresent(patientRepository::remove);
+        patientRepository.findByEmailIgnoreCase(email).ifPresent(patientRepository::delete);
     }
 
     public PatientDto updateByEmail(String email, UpdatePatientCommand command) {
@@ -55,12 +55,12 @@ public class PatientService {
     }
 
     private void checkIfEmailExists(String email) {
-        if (patientRepository.findByEmail(email).isPresent()) {
+        if (patientRepository.existsByEmailIgnoreCase(email)) {
             throw new MedicalClinicException(MedicalClinicError.EMAIL_TAKEN, "Patient with this email already exists");
         }
     }
 
     private Patient findPatient(String email) {
-        return patientRepository.findByEmail(email).orElseThrow(() -> new MedicalClinicException(MedicalClinicError.PATIENT_NOT_FOUND, "Patient not found"));
+        return patientRepository.findByEmailIgnoreCase(email).orElseThrow(() -> new MedicalClinicException(MedicalClinicError.PATIENT_NOT_FOUND, "Patient not found"));
     }
 }
